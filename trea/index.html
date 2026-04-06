@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>情侣点单App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background-color: white;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #ff6b6b, #4ecdc4);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .nav {
+            display: flex;
+            justify-content: space-around;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .nav-item {
+            text-align: center;
+            cursor: pointer;
+        }
+        .nav-icon {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        .nav-text {
+            font-size: 12px;
+        }
+        .content {
+            padding: 20px;
+        }
+        .card {
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .card-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .card-content {
+            font-size: 14px;
+            color: #666;
+        }
+        .btn {
+            background: linear-gradient(135deg, #ff6b6b, #4ecdc4);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+        .input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+        .list {
+            list-style: none;
+        }
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .status {
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+        .status-pending {
+            background-color: #ffd93d;
+            color: #333;
+        }
+        .status-completed {
+            background-color: #6bcb77;
+            color: white;
+        }
+        .auth-container {
+            padding: 40px 20px;
+            text-align: center;
+        }
+        .auth-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            color: #ff6b6b;
+        }
+        .auth-form {
+            max-width: 300px;
+            margin: 0 auto;
+        }
+        .toggle-auth {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #666;
+        }
+        .toggle-auth a {
+            color: #ff6b6b;
+            text-decoration: none;
+        }
+        .pairing-code {
+            font-size: 24px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin: 20px 0;
+            padding: 10px;
+            background-color: #f0f0f0;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="auth-page">
+            <div class="auth-container">
+                <div class="auth-title">情侣点单</div>
+                <div class="auth-form">
+                    <input type="text" class="input" id="auth-username" placeholder="用户名">
+                    <input type="password" class="input" id="auth-password" placeholder="密码">
+                    <button class="btn" onclick="login()">登录</button>
+                    <div class="toggle-auth">
+                        还没有账号？ <a href="#" onclick="showRegister()">注册</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="register-page" style="display: none;">
+            <div class="auth-container">
+                <div class="auth-title">注册账号</div>
+                <div class="auth-form">
+                    <input type="text" class="input" id="register-username" placeholder="用户名">
+                    <input type="password" class="input" id="register-password" placeholder="密码">
+                    <input type="password" class="input" id="register-confirm" placeholder="确认密码">
+                    <button class="btn" onclick="register()">注册</button>
+                    <div class="toggle-auth">
+                        已有账号？ <a href="#" onclick="showLogin()">登录</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="pairing-page" style="display: none;">
+            <div class="auth-container">
+                <div class="auth-title">情侣配对</div>
+                <div class="card">
+                    <div class="card-title">你的配对码</div>
+                    <div class="pairing-code" id="pairing-code"></div>
+                    <p style="font-size: 14px; color: #666; margin-bottom: 20px;">请将此码分享给你的另一半</p>
+                    <input type="text" class="input" id="partner-code" placeholder="输入对方的配对码">
+                    <button class="btn" onclick="pairWithPartner()">配对</button>
+                </div>
+            </div>
+        </div>
+        <div id="app" style="display: none;">
+            <div class="header">
+                情侣点单
+            </div>
+            <div class="nav">
+                <div class="nav-item" onclick="showPage('home')">
+                    <div class="nav-icon">🏠</div>
+                    <div class="nav-text">首页</div>
+                </div>
+                <div class="nav-item" onclick="showPage('orders')">
+                    <div class="nav-icon">📋</div>
+                    <div class="nav-text">订单</div>
+                </div>
+                <div class="nav-item" onclick="showPage('messages')">
+                    <div class="nav-icon">💬</div>
+                    <div class="nav-text">消息</div>
+                    <span id="message-badge" style="display: none; position: absolute; top: 5px; right: 10px; background-color: #ff6b6b; color: white; border-radius: 50%; width: 16px; height: 16px; font-size: 10px; text-align: center; line-height: 16px;">0</span>
+                </div>
+                <div class="nav-item" onclick="showPage('profile')">
+                    <div class="nav-icon">👤</div>
+                    <div class="nav-text">我的</div>
+                </div>
+            </div>
+            <div class="content">
+                <div id="home-page">
+                    <div class="card">
+                        <div class="card-title">创建新订单</div>
+                        <select class="input" id="order-type">
+                            <option value="drink">奶茶饮料</option>
+                            <option value="express">取快递</option>
+                            <option value="food">外卖点餐</option>
+                            <option value="other">其他服务</option>
+                        </select>
+                        <input type="text" class="input" id="order-title" placeholder="订单标题">
+                        <input type="text" class="input" id="order-desc" placeholder="详细描述">
+                        <div id="order-specific-fields">
+                            <!-- 特定类型的订单字段 -->
+                        </div>
+                        <button class="btn" onclick="createOrder()">创建订单</button>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">待处理订单</div>
+                        <ul class="list" id="pending-orders">
+                        </ul>
+                    </div>
+                </div>
+                <div id="orders-page" style="display: none;">
+                    <div class="card">
+                        <div class="card-title">所有订单</div>
+                        <ul class="list" id="all-orders">
+                        </ul>
+                    </div>
+                </div>
+                <div id="messages-page" style="display: none;">
+                    <div class="card">
+                        <div class="card-title">消息中心</div>
+                        <ul class="list" id="message-list">
+                        </ul>
+                    </div>
+                </div>
+                <div id="profile-page" style="display: none;">
+                    <div class="card">
+                        <div class="card-title">个人信息</div>
+                        <div class="card-content" id="user-info">
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">主题设置</div>
+                        <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                            <button class="btn" style="flex: 1; background: linear-gradient(135deg, #ff6b6b, #4ecdc4);" onclick="changeTheme('default')">默认</button>
+                            <button class="btn" style="flex: 1; background: linear-gradient(135deg, #ff69b4, #ff1493);" onclick="changeTheme('pink')">粉色</button>
+                            <button class="btn" style="flex: 1; background: linear-gradient(135deg, #1e90ff, #00bfff);" onclick="changeTheme('blue')">蓝色</button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">设置</div>
+                        <button class="btn" onclick="showPairing()">重新配对</button>
+                        <button class="btn" onclick="logout()">退出登录</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        let users = [];
+        let currentUser = null;
+        let orders = [];
+        let messages = [];
+        let currentPage = 'home';
+        let currentTheme = 'default';
+
+        // 模拟用户数据
+        users = [
+            { id: 1, username: 'user1', password: '123456', partnerId: 2, pairingCode: 'ABCD1234' },
+            { id: 2, username: 'user2', password: '123456', partnerId: 1, pairingCode: 'EFGH5678' }
+        ];
+
+        function showLogin() {
+            document.getElementById('auth-page').style.display = 'block';
+            document.getElementById('register-page').style.display = 'none';
+            document.getElementById('pairing-page').style.display = 'none';
+            document.getElementById('app').style.display = 'none';
+        }
+
+        function showRegister() {
+            document.getElementById('auth-page').style.display = 'none';
+            document.getElementById('register-page').style.display = 'block';
+            document.getElementById('pairing-page').style.display = 'none';
+            document.getElementById('app').style.display = 'none';
+        }
+
+        function showPairing() {
+            document.getElementById('auth-page').style.display = 'none';
+            document.getElementById('register-page').style.display = 'none';
+            document.getElementById('pairing-page').style.display = 'block';
+            document.getElementById('app').style.display = 'none';
+            generatePairingCode();
+        }
+
+        function showApp() {
+            document.getElementById('auth-page').style.display = 'none';
+            document.getElementById('register-page').style.display = 'none';
+            document.getElementById('pairing-page').style.display = 'none';
+            document.getElementById('app').style.display = 'block';
+            updateUserInfo();
+            renderPendingOrders();
+        }
+
+        function login() {
+            const username = document.getElementById('auth-username').value;
+            const password = document.getElementById('auth-password').value;
+            if (!username || !password) {
+                alert('请输入用户名和密码');
+                return;
+            }
+            const user = users.find(u => u.username === username && u.password === password);
+            if (user) {
+                currentUser = user;
+                if (user.partnerId) {
+                    showApp();
+                } else {
+                    showPairing();
+                }
+            } else {
+                alert('用户名或密码错误');
+            }
+        }
+
+        function register() {
+            const username = document.getElementById('register-username').value;
+            const password = document.getElementById('register-password').value;
+            const confirm = document.getElementById('register-confirm').value;
+            if (!username) {
+                alert('请输入用户名');
+                return;
+            }
+            if (!password) {
+                alert('请输入密码');
+                return;
+            }
+            if (password !== confirm) {
+                alert('两次输入的密码不一致');
+                return;
+            }
+            if (users.some(u => u.username === username)) {
+                alert('用户名已存在');
+                return;
+            }
+            const newUser = {
+                id: users.length + 1,
+                username: username,
+                password: password,
+                partnerId: null,
+                pairingCode: generateRandomCode()
+            };
+            users.push(newUser);
+            currentUser = newUser;
+            showPairing();
+        }
+
+        function generateRandomCode() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let code = '';
+            for (let i = 0; i < 8; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
+
+        function generatePairingCode() {
+            if (currentUser) {
+                currentUser.pairingCode = generateRandomCode();
+                document.getElementById('pairing-code').textContent = currentUser.pairingCode;
+            }
+        }
+
+        function pairWithPartner() {
+            const partnerCode = document.getElementById('partner-code').value;
+            if (!partnerCode) {
+                alert('请输入对方的配对码');
+                return;
+            }
+            const partner = users.find(u => u.pairingCode === partnerCode && u.id !== currentUser.id);
+            if (partner) {
+                currentUser.partnerId = partner.id;
+                partner.partnerId = currentUser.id;
+                showApp();
+                sendMessage(`成功与 ${partner.username} 配对`);
+            } else {
+                alert('配对码无效，请检查输入');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            showLogin();
+        }
+
+        function updateUserInfo() {
+            if (currentUser) {
+                const partner = users.find(u => u.id === currentUser.partnerId);
+                const userInfo = document.getElementById('user-info');
+                userInfo.innerHTML = `
+                    <p>用户名：${currentUser.username}</p>
+                    <p>情侣状态：${currentUser.partnerId ? '已配对' : '未配对'}</p>
+                    <p>配对对象：${partner ? partner.username : '无'}</p>
+                `;
+            }
+        }
+
+        function showPage(page) {
+            document.getElementById('home-page').style.display = 'none';
+            document.getElementById('orders-page').style.display = 'none';
+            document.getElementById('messages-page').style.display = 'none';
+            document.getElementById('profile-page').style.display = 'none';
+            document.getElementById(page + '-page').style.display = 'block';
+            currentPage = page;
+            if (page === 'orders') {
+                renderAllOrders();
+            } else if (page === 'home') {
+                renderPendingOrders();
+            } else if (page === 'messages') {
+                renderMessages();
+                updateMessageBadge();
+            } else if (page === 'profile') {
+                updateUserInfo();
+            }
+        }
+
+        function sendMessage(content, type = 'info') {
+            const message = {
+                id: Date.now(),
+                content: content,
+                type: type,
+                timestamp: new Date().toLocaleString(),
+                read: false
+            };
+            messages.push(message);
+            updateMessageBadge();
+        }
+
+        function renderMessages() {
+            const list = document.getElementById('message-list');
+            list.innerHTML = '';
+            messages.forEach(message => {
+                const li = document.createElement('li');
+                li.className = 'list-item';
+                li.innerHTML = `
+                    <div>
+                        <div>${message.content}</div>
+                        <div style="font-size: 11px; color: #ccc;">${message.timestamp}</div>
+                    </div>
+                    <div>
+                        <span class="status ${message.read ? 'status-completed' : 'status-pending'}">
+                            ${message.read ? '已读' : '未读'}
+                        </span>
+                    </div>
+                `;
+                list.appendChild(li);
+            });
+            // 标记所有消息为已读
+            messages.forEach(msg => msg.read = true);
+            updateMessageBadge();
+        }
+
+        function updateMessageBadge() {
+            const unreadCount = messages.filter(msg => !msg.read).length;
+            const badge = document.getElementById('message-badge');
+            if (badge) {
+                if (unreadCount > 0) {
+                    badge.textContent = unreadCount;
+                    badge.style.display = 'block';
+                } else {
+                    badge.style.display = 'none';
+                }
+            }
+        }
+
+        function changeTheme(theme) {
+            currentTheme = theme;
+            const header = document.querySelector('.header');
+            const buttons = document.querySelectorAll('.btn');
+            
+            let gradient = '';
+            switch(theme) {
+                case 'default':
+                    gradient = 'linear-gradient(135deg, #ff6b6b, #4ecdc4)';
+                    break;
+                case 'pink':
+                    gradient = 'linear-gradient(135deg, #ff69b4, #ff1493)';
+                    break;
+                case 'blue':
+                    gradient = 'linear-gradient(135deg, #1e90ff, #00bfff)';
+                    break;
+            }
+            
+            if (header) {
+                header.style.background = gradient;
+            }
+            
+            buttons.forEach(btn => {
+                btn.style.background = gradient;
+            });
+            
+            // 保存主题设置
+            localStorage.setItem('coupleAppTheme', theme);
+        }
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('coupleAppTheme');
+            if (savedTheme) {
+                changeTheme(savedTheme);
+            }
+        }
+
+        function updateOrderFields() {
+            const orderType = document.getElementById('order-type').value;
+            const fieldsContainer = document.getElementById('order-specific-fields');
+            fieldsContainer.innerHTML = '';
+            
+            switch(orderType) {
+                case 'drink':
+                    fieldsContainer.innerHTML = `
+                        <input type="text" class="input" id="drink-type" placeholder="饮品类型（如：珍珠奶茶）">
+                        <input type="text" class="input" id="drink-sugar" placeholder="甜度（如：少糖）">
+                        <input type="text" class="input" id="drink-size" placeholder="杯型（如：中杯）">
+                    `;
+                    break;
+                case 'express':
+                    fieldsContainer.innerHTML = `
+                        <input type="text" class="input" id="express-location" placeholder="取件地点">
+                        <input type="text" class="input" id="express-code" placeholder="取件码">
+                        <input type="text" class="input" id="express-time" placeholder="取件时间">
+                    `;
+                    break;
+                case 'food':
+                    fieldsContainer.innerHTML = `
+                        <input type="text" class="input" id="food-restaurant" placeholder="餐厅名称">
+                        <input type="text" class="input" id="food-items" placeholder="点餐内容">
+                        <input type="text" class="input" id="food-address" placeholder="配送地址">
+                    `;
+                    break;
+            }
+        }
+
+        function createOrder() {
+            const orderType = document.getElementById('order-type').value;
+            const title = document.getElementById('order-title').value;
+            const desc = document.getElementById('order-desc').value;
+            if (title) {
+                const order = {
+                    id: Date.now(),
+                    type: orderType,
+                    title: title,
+                    description: desc,
+                    status: 'pending',
+                    createdAt: new Date().toLocaleString(),
+                    creatorId: currentUser.id,
+                    details: {}
+                };
+                
+                // 添加特定类型的详细信息
+                switch(orderType) {
+                    case 'drink':
+                        order.details = {
+                            drinkType: document.getElementById('drink-type')?.value,
+                            sugar: document.getElementById('drink-sugar')?.value,
+                            size: document.getElementById('drink-size')?.value
+                        };
+                        break;
+                    case 'express':
+                        order.details = {
+                            location: document.getElementById('express-location')?.value,
+                            code: document.getElementById('express-code')?.value,
+                            time: document.getElementById('express-time')?.value
+                        };
+                        break;
+                    case 'food':
+                        order.details = {
+                            restaurant: document.getElementById('food-restaurant')?.value,
+                            items: document.getElementById('food-items')?.value,
+                            address: document.getElementById('food-address')?.value
+                        };
+                        break;
+                }
+                
+                orders.push(order);
+                document.getElementById('order-title').value = '';
+                document.getElementById('order-desc').value = '';
+                updateOrderFields(); // 重置字段
+                renderPendingOrders();
+                
+                // 发送消息通知
+                const creator = users.find(u => u.id === currentUser.id);
+                sendMessage(`${creator.username} 创建了新订单: ${order.title}`);
+            }
+        }
+
+        function getOrderTypeText(type) {
+            const typeMap = {
+                'drink': '奶茶饮料',
+                'express': '取快递',
+                'food': '外卖点餐',
+                'other': '其他服务'
+            };
+            return typeMap[type] || '其他服务';
+        }
+
+        function renderOrderDetails(order) {
+            if (!order.details) return '';
+            let details = '';
+            switch(order.type) {
+                case 'drink':
+                    if (order.details.drinkType) details += `饮品: ${order.details.drinkType} `;
+                    if (order.details.sugar) details += `甜度: ${order.details.sugar} `;
+                    if (order.details.size) details += `杯型: ${order.details.size}`;
+                    break;
+                case 'express':
+                    if (order.details.location) details += `地点: ${order.details.location} `;
+                    if (order.details.code) details += `取件码: ${order.details.code} `;
+                    if (order.details.time) details += `时间: ${order.details.time}`;
+                    break;
+                case 'food':
+                    if (order.details.restaurant) details += `餐厅: ${order.details.restaurant} `;
+                    if (order.details.items) details += `内容: ${order.details.items} `;
+                    if (order.details.address) details += `地址: ${order.details.address}`;
+                    break;
+            }
+            return details ? `<div style="font-size: 11px; color: #999; margin-top: 3px;">${details}</div>` : '';
+        }
+
+        function renderPendingOrders() {
+            const pendingOrders = orders.filter(order => order.status === 'pending');
+            const list = document.getElementById('pending-orders');
+            list.innerHTML = '';
+            pendingOrders.forEach(order => {
+                const li = document.createElement('li');
+                li.className = 'list-item';
+                const creator = users.find(u => u.id === order.creatorId);
+                li.innerHTML = `
+                    <div>
+                        <div><strong>${order.title}</strong> ${creator ? creator.username : ''}</div>
+                        <div style="font-size: 12px; color: #999;">${order.description}</div>
+                        <div style="font-size: 11px; color: #ccc;">${getOrderTypeText(order.type)}</div>
+                        ${renderOrderDetails(order)}
+                    </div>
+                    <div>
+                        <span class="status status-pending">待处理</span>
+                        <button onclick="completeOrder(${order.id})" style="margin-left: 10px; background: #6bcb77; color: white; border: none; padding: 5px 10px; border-radius: 4px; font-size: 12px;">完成</button>
+                    </div>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        function renderAllOrders() {
+            const list = document.getElementById('all-orders');
+            list.innerHTML = '';
+            orders.forEach(order => {
+                const li = document.createElement('li');
+                li.className = 'list-item';
+                const creator = users.find(u => u.id === order.creatorId);
+                li.innerHTML = `
+                    <div>
+                        <div><strong>${order.title}</strong> ${creator ? creator.username : ''}</div>
+                        <div style="font-size: 12px; color: #999;">${order.description}</div>
+                        <div style="font-size: 11px; color: #ccc;">${getOrderTypeText(order.type)} · ${order.createdAt}</div>
+                        ${renderOrderDetails(order)}
+                    </div>
+                    <div>
+                        <span class="status ${order.status === 'pending' ? 'status-pending' : 'status-completed'}">
+                            ${order.status === 'pending' ? '待处理' : '已完成'}
+                        </span>
+                    </div>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        function completeOrder(id) {
+            const order = orders.find(order => order.id === id);
+            if (order) {
+                order.status = 'completed';
+                renderPendingOrders();
+                
+                // 发送消息通知
+                const creator = users.find(u => u.id === currentUser.id);
+                sendMessage(`${creator.username} 完成了订单: ${order.title}`);
+            }
+        }
+
+        // 初始化示例数据
+        orders = [
+            {
+                id: 1,
+                title: '买奶茶',
+                description: '珍珠奶茶，少糖，中杯',
+                status: 'pending',
+                createdAt: new Date().toLocaleString(),
+                creatorId: 1
+            },
+            {
+                id: 2,
+                title: '取快递',
+                description: '快递柜1234号，记得带取件码',
+                status: 'completed',
+                createdAt: new Date(Date.now() - 3600000).toLocaleString(),
+                creatorId: 2
+            }
+        ];
+
+        // 添加订单类型选择事件监听器
+        document.getElementById('order-type')?.addEventListener('change', updateOrderFields);
+
+        // 初始显示登录页面
+        showLogin();
+        
+        // 初始化订单字段
+        updateOrderFields();
+        
+        // 加载主题设置
+        loadTheme();
+    </script>
+</body>
+</html>
